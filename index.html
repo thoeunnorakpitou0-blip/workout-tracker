@@ -83,8 +83,8 @@ li{list-style:none;background:var(--card);border-radius:12px;padding:12px;margin
 
 <div class="layout">
 <aside class="timers">
- <div class="timer"><small>Rest timer</small><div class="clock" id="rest">1:00</div>
-  <div class="row"><button data-rest="30">30s</button><button data-rest="60">60s</button><button data-rest="90">90s</button></div>
+ <div class="timer"><small>Rest timer</small><div class="clock" id="rest">0:45</div>
+  <div class="row"><button data-rest="20">20s</button><button data-rest="30">30s</button><button data-rest="45">45s</button><button data-rest="60">60s</button><button data-rest="90">90s</button></div>
   <div class="row"><button id="restGo">Start</button><button id="restReset">Reset</button></div></div>
  <div class="timer"><small>Hold stopwatch</small><div class="clock" id="watch">0:00.0</div>
   <div class="row"><button id="watchGo">Start</button><button id="watchReset">Reset</button></div></div>
@@ -93,7 +93,7 @@ li{list-style:none;background:var(--card);border-radius:12px;padding:12px;margin
 <main class="main">
  <h2 id="title"></h2>
  <p class="note" id="light"></p>
- <p id="warm">Warm up for 5 minutes first: march or jog on the spot, arm circles, leg swings, easy squats. Move with control, and stop if you feel sharp pain, dizziness or chest pain.</p>
+ <p id="warm">Move with control, and stop if you feel sharp pain, dizziness or chest pain.</p>
  <div id="list"></div>
 
  <section id="end">
@@ -109,6 +109,12 @@ li{list-style:none;background:var(--card);border-radius:12px;padding:12px;margin
  <div id="checks"></div>
  <button class="wide" id="resetWeek">Reset week</button>
 
+ <h2>Profile</h2>
+ <p>Goal: lean physique, bodyweight and core consistency. Metric units, weeks start Monday, workout time 6:05 PM. These three fields stay in this browser only.</p>
+ <label class="num">Age<input data-pf="age" type="number"></label>
+ <label class="num">Height (cm)<input data-pf="height" type="number" step="0.1"></label>
+ <label class="num">Weight (kg)<input data-pf="weight" type="number" step="0.1"></label>
+
  <h2>Workout history</h2>
  <ul id="history"></ul>
 </main>
@@ -116,53 +122,38 @@ li{list-style:none;background:var(--card);border-radius:12px;padding:12px;margin
 
 <script>
 const E=(name,sets,reps,tip)=>({name,sets,reps,tip});
-const DAYS=[
-{focus:"Core and stability",ex:[
- E("Forearm plank",3,"20–45 s","Elbows under shoulders; squeeze glutes and keep a straight line."),
- E("Crunches",3,"12–15 reps","Lift shoulder blades only. Don't pull on your neck."),
- E("Russian twists",3,"16 total","Chest up, turn from the ribs. Heels down if your back rounds."),
- E("Lying leg raises",3,"8–12 reps","Press lower back into the floor; bend knees if it lifts.")]},
-{focus:"Upper body push and pull",ex:[
- E("Push-ups",3,"6–15 reps","Body straight, elbows about 45°. Use knees or a counter if needed."),
- E("Pike push-ups",3,"5–10 reps","Hips high; lower your head slightly in front of your hands."),
- E("Chair dips",3,"6–12 reps","Sturdy chair without wheels, against a wall. Shoulders down, don't sink deep."),
- E("Superman holds",3,"15–30 s","Lift arms and legs a little; look at the floor.")]},
-{focus:"Active recovery",light:"Low intensity. You should be able to chat the whole time.",ex:[
- E("Light walk",1,"20–30 min","Easy pace, relaxed shoulders."),
- E("Mobility flow",2,"5 moves each","Cat-cow, hip circles, arm circles, slowly and without forcing."),
- E("Full-body stretch",1,"20–30 s per stretch","Hamstrings, hip flexors, quads, chest, shoulders. Breathe; don't bounce.")]},
-{focus:"Lower body and explosiveness",ex:[
- E("Bodyweight squats",3,"15–20 reps","Feet shoulder width, knees track over toes."),
- E("Squat jumps",3,"6–8 reps","Land softly and quietly with bent knees."),
- E("Reverse lunges",3,"8–12 per leg","Step back far enough to keep the front heel down."),
- E("Glute bridges",3,"12–20 reps","Drive through heels and squeeze at the top."),
- E("Calf raises",3,"15–25 reps","Pause at the top, lower slowly. Hold a wall."),
- E("Wall sit",3,"20–45 s","Back flat, knees up to 90°, weight in heels.")]},
-{focus:"Full body and core finisher",ex:[
- E("Push-ups",3,"6–12 reps","Stop with 1–2 good reps left."),
- E("Bodyweight squats",3,"15–20 reps","Three seconds down, stand up fast."),
- E("Reverse lunges",2,"10 per leg","Stay tall and balanced."),
- E("Mountain climbers",3,"20–30 s","Shoulders over hands, hips level."),
- E("Dead bug",3,"8 per side","Lower back stays pressed down as you reach."),
- E("Side plank",2,"15–30 s per side","Elbow under shoulder, hips lifted.")]},
-{focus:"Light cardio and core",light:"Optional and lighter. Skip it or do fewer sets if you're tired or sore.",ex:[
- E("Jumping jacks",3,"30 s","Land softly on the balls of your feet."),
- E("Mountain climbers",2,"20 s","Steady pace, hips level."),
- E("Dead bug",2,"8 per side","Lower back stays on the floor."),
- E("Plank with shoulder taps",2,"10–16 taps","Feet wide, keep hips still. Drop to knees if needed.")]},
-{focus:"Full rest day",light:"Rest is part of training. Sleep well, drink water and eat proper meals.",rest:true,ex:[
- E("Optional gentle stretch",1,"5–10 min","Only if it feels good.")]}];
 const NAMES=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],FULL=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const PLAN_FULL={focus:"Full Bodyweight (20 min)",ex:[
+ E("Warm-up: jumping jacks",1,"45 s","Land softly."),
+ E("Warm-up: arm circles and hip rotations",1,"45 s","Big, slow circles."),
+ E("Warm-up: bodyweight squats",1,"30 s","Easy depth to start."),
+ E("Push-ups",3,"10–12 reps","45 s work, 45 s rest. Use knees or an incline if form slips."),
+ E("Bodyweight squats",3,"15 reps","Knees track over toes."),
+ E("Crunches",3,"15 reps","Don't pull on your neck."),
+ E("Plank",3,"30–45 s","Straight line from head to heels."),
+ E("Russian twists",3,"20 total (10 each side)","Turn from the ribs."),
+ E("Cool-down: hamstring and shoulder stretch",1,"2 min","Gentle, no bouncing.")]};
+const PLAN_CORE={focus:"Dish-Day Core (10 min)",light:"2 rounds: 40 s work, 20 s rest, 1 minute between rounds.",ex:[
+ E("Crunches",2,"15 reps","Lift shoulder blades only."),
+ E("Plank",2,"30–45 s","Squeeze glutes, breathe."),
+ E("Russian twists",2,"20 total (10 each side)","Chest up."),
+ E("Mountain climbers",2,"30 s","Controlled pace, hips level."),
+ E("Glute bridges",2,"12 reps","Drive through your heels.")]};
+// Week A is the week of Mon 28 Dec 2026 (it holds 1 Jan 2027), then A and B alternate
+const START=new Date(2027,0,1);
+let DAYS=[],weekName="A";
+function plan(){
+ const n=Math.round((new Date(monday())-new Date(monday(new Date(2026,11,28))))/6048e5);
+ const isB=Math.abs(n%2)===1;weekName=isB?"B":"A";
+ DAYS=NAMES.map((_,i)=>([0,2,4,6].includes(i)!==isB)?PLAN_CORE:PLAN_FULL);
+}
 const CHECKS=["Completed planned workouts","Hit daily water goal (drink regularly, more when hot)","Stretched after sessions","Got 8+ hours of sleep"];
 
-const KEY="homeWorkout.v2", $=id=>document.getElementById(id);
+const KEY="homeWorkout.2027", $=id=>document.getElementById(id);
 const monday=(d=new Date())=>{const m=new Date(d);m.setHours(12,0,0,0);m.setDate(m.getDate()-(m.getDay()+6)%7);return m.toDateString()};
 let s={day:0,sets:{},feel:{},notes:{},checks:{},week:monday(),history:[]};
 let canSave=true;
-try{let saved=JSON.parse(localStorage.getItem(KEY));
- if(!saved){const old=JSON.parse(localStorage.getItem("homeWorkout.v1"));
-  if(old)saved={history:old.history||[],checks:old.checks||{},week:old.week||monday()}}
- Object.assign(s,saved||{})}catch(e){canSave=false}
+try{Object.assign(s,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){canSave=false}
 s.day=(new Date().getDay()+6)%7;
 function save(){try{if(canSave)localStorage.setItem(KEY,JSON.stringify(s))}catch(e){canSave=false}
  if(!canSave)$("msg").textContent="Saving is blocked here. Open the file in Chrome, Edge, Firefox or Safari outside private mode."}
@@ -187,6 +178,8 @@ function score(){
 }
 
 function render(){
+ plan();
+ if(s.setWeek!==monday()){s.sets={};s.feel={};s.notes={};s.setWeek=monday()}
  const sc=score(),t0=(s.tests||[])[0];
  let i=0;if(t0)while(RANKS[i+1]&&t0.r>=RANKS[i+1][1])i++;
  const nx=RANKS[i+1];
@@ -200,9 +193,9 @@ function render(){
  const d=s.day, day=DAYS[d];
  $("days").textContent="";
  DAYS.forEach((x,i)=>{const b=btn(NAMES[i],$("days"),i===d,()=>{s.day=i;$("msg").textContent="";render()});if(x.light)b.classList.add("light")});
- $("title").textContent=FULL[d]+": "+day.focus;
+ $("title").textContent=FULL[d]+" (week "+weekName+"): "+day.focus;
  $("light").textContent=day.light||"";$("light").hidden=!day.light;
- $("warm").hidden=!!day.light;
+ 
  $("end").hidden=!!day.rest;
  $("list").textContent="";
  day.ex.forEach((x,i)=>{
@@ -241,6 +234,7 @@ function render(){
 }
 
 $("saveTest").onclick=()=>{
+ if(new Date()<START){$("testMsg").textContent="Testing starts on 1 January 2027.";return}
  const f=[["tp",50],["tq",60],["tk",180]];
  if(f.some(([id])=>$(id).value==="")){$("testMsg").textContent="Fill in all three results.";return}
  const v=f.map(([id,max])=>Math.min(max,Math.max(0,+$(id).value)));
@@ -251,12 +245,14 @@ $("saveTest").onclick=()=>{
  $("testMsg").textContent="Saved. Your rating is "+r+".";
  save();render();
 };
+document.querySelectorAll("[data-pf]").forEach(i=>{const k=i.dataset.pf;i.value=(s.profile||{})[k]||"";i.oninput=()=>{s.profile={...s.profile,[k]:i.value};save()}});
 $("notes").oninput=e=>{s.notes[s.day]=e.target.value;save()};
 $("finish").onclick=()=>{
  const d=s.day, all=DAYS[d].ex.reduce((a,x)=>a+x.sets,0);
  const done=Object.keys(s.sets).filter(k=>k.startsWith(d+"-")&&s.sets[k]).length;
  if(!done||!s.feel[d]){$("msg").textContent="Tick at least one set and choose Easy, Solid or Tough first.";return}
  const before=score();
+ if(new Date()<START){$("msg").textContent="Logging starts on 1 January 2027.";return}
  s.history.unshift({date:new Date().toISOString(),focus:DAYS[d].focus,feel:s.feel[d],notes:s.notes[d]||"",done,all});
  Object.keys(s.sets).forEach(k=>{if(k.startsWith(d+"-"))delete s.sets[k]});
  delete s.feel[d];delete s.notes[d];
@@ -272,7 +268,7 @@ $("resetWeek").onclick=e=>{
 };
 
 // Timers use the clock time, so they stay accurate if the screen sleeps
-let len=60,left=60000,end=0,audio;
+let len=45,left=45000,end=0,audio;
 let base=0,start=0;
 function beep(){if(navigator.vibrate)navigator.vibrate([200,100,200]);if(!audio)return;
  const o=audio.createOscillator();o.connect(audio.destination);o.frequency.value=880;o.start();o.stop(audio.currentTime+.4)}
