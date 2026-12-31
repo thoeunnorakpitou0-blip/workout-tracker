@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Workout Tracker</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,800&family=Barlow:wght@400;600&display=swap");
+:root{--bg:#09090b;--card:#151519;--line:#2b2b33;--text:#fff;--dim:#a9a9b4;--red:#b21018;--tier:#8a8a94;--head:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(90% 420px at 50% 0,#4a0a10,transparent) no-repeat,var(--bg);color:var(--text);font:16px/1.5 Barlow,system-ui,sans-serif;padding:20px 16px 48px;max-width:1040px;margin:auto}
+h1,h2,h3,.clock,.stats b,.rank b,#rating,.week button{font-family:var(--head)}
+h1{font:italic 800 3.2rem/.95 var(--head);margin-bottom:18px}
+h2{font:italic 800 1.9rem/1.1 var(--head);margin:32px 0 12px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:8px;height:1.1em;background:var(--red);transform:skewX(-14deg)}
+h3{font-size:1.45rem;line-height:1.2}
+p,small{color:var(--dim)}
+button,textarea,input{font:inherit;color:var(--text);background:#1d1d23;border:1px solid var(--line);border-radius:10px}
+button{min-height:46px;padding:6px 14px;font-weight:600;cursor:pointer;transition:transform .12s,background .2s,border-color .2s}
+button:hover{border-color:#8a8a94}button:active{transform:scale(.95)}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button.on,.primary{background:linear-gradient(160deg,#e01b26,#8c0b12);border-color:#ff4a55;box-shadow:0 4px 18px #b2101866}
+.rank{border:2px solid var(--tier);border-radius:18px;padding:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--tier) 28%,#151519),#111115 65%);box-shadow:0 0 32px color-mix(in srgb,var(--tier) 35%,transparent)}
+.rank>div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rank b{display:flex;align-items:center;gap:14px;font:italic 800 2.5rem/1 var(--head)}
+#badge{width:58px;height:66px;background:var(--tier);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);position:relative}
+#badge::after{content:"";position:absolute;inset:14px 12px;background:#fff9;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+#rating{font-size:1.7rem;font-weight:600}
+progress{appearance:none;width:100%;height:14px;margin:14px 0 6px;border:0;border-radius:9px;overflow:hidden;background:#000}
+progress::-webkit-progress-bar{background:#000}progress::-webkit-progress-value{background:var(--tier)}progress::-moz-progress-bar{background:var(--tier)}
+.rank small{display:block}summary{cursor:pointer;padding:12px 0 2px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0;text-align:center}
+.stats div{background:var(--card);border-radius:12px;padding:8px}.stats b{display:block;font-size:2.2rem;line-height:1.1}
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.week{grid-template-columns:repeat(7,1fr);gap:4px}.week button{padding:0;min-height:58px;font-size:1.15rem}
+button.light{border-style:dashed;color:#c9ced6}
+button.light.on{background:#d7dbe2;border-color:#fff;color:#09090b;box-shadow:none}
+.layout{display:grid;gap:0 28px}
+.timers{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 0;margin-top:12px;background:var(--bg);align-self:start}
+.timer{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
+.clock{font-size:2.9rem;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.row button{flex:1;padding:2px;min-height:44px;font-size:.9rem}
+.ex{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--red);border-radius:14px;padding:14px;margin-top:10px}
+.ex.done{border-color:#2fbf71;background:#0f1d16}.ex.done h3::after{content:" ✓";color:#2fbf71}
+.sets{display:flex;gap:8px;margin-top:10px}.sets button{flex:1}
+textarea{width:100%;min-height:90px;padding:12px;margin:10px 0}
+label{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:12px;margin-top:6px}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
+.num{justify-content:space-between}.num input{width:90px;height:44px;padding:6px}
+.wide{width:100%;margin-top:10px;min-height:54px}
+li{list-style:none;background:var(--card);border-radius:12px;padding:12px;margin-top:8px;overflow-wrap:anywhere}
+#msg{min-height:1.5em;color:#fff}
+.note{border-left:5px solid #d7dbe2;background:var(--card);color:#d7dbe2;border-radius:10px;padding:12px;margin-bottom:8px}
+[hidden]{display:none!important}
+@media(min-width:800px){.layout{grid-template-columns:1fr 300px}.main{grid-column:1;grid-row:1}.timers{grid-column:2;grid-row:1;grid-template-columns:1fr;top:12px;background:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<h1>Home Workout Tracker</h1>
+<div class="stats">
+ <div><b id="sWeek">0</b><small>this week</small></div>
+ <div><b id="sTotal">0</b><small>all sessions</small></div>
+ <div><b id="sStreak">0</b><small>week streak</small></div>
+</div>
+<section class="rank">
+ <div><b><i id="badge"></i><span id="rank">Unranked</span></b><span id="rating"></span></div>
+ <progress id="bar" max="1" value="0" aria-label="Progress to next rank"></progress>
+ <small id="next"></small>
+ <small id="points"></small>
+ <details><summary>Take the strength test</summary>
+  <small>About once a month, warmed up and not sore. Stop each move as soon as your form breaks.</small>
+  <label class="num">Push-ups in a row<input id="tp" type="number" min="0" max="50" inputmode="numeric"></label>
+  <label class="num">Squats in 60 seconds<input id="tq" type="number" min="0" max="60" inputmode="numeric"></label>
+  <label class="num">Plank hold in seconds<input id="tk" type="number" min="0" max="180" inputmode="numeric"></label>
+  <button class="primary wide" id="saveTest">Save test</button>
+  <small id="testMsg" role="status"></small>
+  <small>Full score: 50 push-ups, 60 squats, 180 s plank. These are personal targets for this app, not a global standard.</small>
+ </details>
+ <details><summary>All ranks and points</summary><small id="ladder"></small><small>Points: 10 per set, 20 for finishing every set, up to 25 for your weekly streak. First session each day only.</small></details>
+</section>
+<nav class="days week" id="days" aria-label="Day of the week"></nav>
+
+<div class="layout">
+<aside class="timers">
+ <div class="timer"><small>Rest timer</small><div class="clock" id="rest">1:00</div>
+  <div class="row"><button data-rest="30">30s</button><button data-rest="60">60s</button><button data-rest="90">90s</button></div>
+  <div class="row"><button id="restGo">Start</button><button id="restReset">Reset</button></div></div>
+ <div class="timer"><small>Hold stopwatch</small><div class="clock" id="watch">0:00.0</div>
+  <div class="row"><button id="watchGo">Start</button><button id="watchReset">Reset</button></div></div>
+</aside>
+
+<main class="main">
+ <h2 id="title"></h2>
+ <p class="note" id="light"></p>
+ <p id="warm">Warm up for 5 minutes first: march or jog on the spot, arm circles, leg swings, easy squats. Move with control, and stop if you feel sharp pain, dizziness or chest pain.</p>
+ <div id="list"></div>
+
+ <section id="end">
+ <h2>How did it feel?</h2>
+ <div class="days" id="feel"></div>
+ <textarea id="notes" placeholder="Notes: best plank time, what felt hard…" aria-label="Workout notes"></textarea>
+ <button class="primary wide" id="finish">Finish session</button>
+ <p id="msg" role="status"></p>
+ </section>
+
+ <h2>Weekly checklist</h2>
+ <p id="weekNote"></p>
+ <div id="checks"></div>
+ <button class="wide" id="resetWeek">Reset week</button>
+
+ <h2>Workout history</h2>
+ <ul id="history"></ul>
+</main>
+</div>
+
+<script>
+const E=(name,sets,reps,tip)=>({name,sets,reps,tip});
+const DAYS=[
+{focus:"Core and stability",ex:[
+ E("Forearm plank",3,"20–45 s","Elbows under shoulders; squeeze glutes and keep a straight line."),
+ E("Crunches",3,"12–15 reps","Lift shoulder blades only. Don't pull on your neck."),
+ E("Russian twists",3,"16 total","Chest up, turn from the ribs. Heels down if your back rounds."),
+ E("Lying leg raises",3,"8–12 reps","Press lower back into the floor; bend knees if it lifts.")]},
+{focus:"Upper body push and pull",ex:[
+ E("Push-ups",3,"6–15 reps","Body straight, elbows about 45°. Use knees or a counter if needed."),
+ E("Pike push-ups",3,"5–10 reps","Hips high; lower your head slightly in front of your hands."),
+ E("Chair dips",3,"6–12 reps","Sturdy chair without wheels, against a wall. Shoulders down, don't sink deep."),
+ E("Superman holds",3,"15–30 s","Lift arms and legs a little; look at the floor.")]},
+{focus:"Active recovery",light:"Low intensity. You should be able to chat the whole time.",ex:[
+ E("Light walk",1,"20–30 min","Easy pace, relaxed shoulders."),
+ E("Mobility flow",2,"5 moves each","Cat-cow, hip circles, arm circles, slowly and without forcing."),
+ E("Full-body stretch",1,"20–30 s per stretch","Hamstrings, hip flexors, quads, chest, shoulders. Breathe; don't bounce.")]},
+{focus:"Lower body and explosiveness",ex:[
+ E("Bodyweight squats",3,"15–20 reps","Feet shoulder width, knees track over toes."),
+ E("Squat jumps",3,"6–8 reps","Land softly and quietly with bent knees."),
+ E("Reverse lunges",3,"8–12 per leg","Step back far enough to keep the front heel down."),
+ E("Glute bridges",3,"12–20 reps","Drive through heels and squeeze at the top."),
+ E("Calf raises",3,"15–25 reps","Pause at the top, lower slowly. Hold a wall."),
+ E("Wall sit",3,"20–45 s","Back flat, knees up to 90°, weight in heels.")]},
+{focus:"Full body and core finisher",ex:[
+ E("Push-ups",3,"6–12 reps","Stop with 1–2 good reps left."),
+ E("Bodyweight squats",3,"15–20 reps","Three seconds down, stand up fast."),
+ E("Reverse lunges",2,"10 per leg","Stay tall and balanced."),
+ E("Mountain climbers",3,"20–30 s","Shoulders over hands, hips level."),
+ E("Dead bug",3,"8 per side","Lower back stays pressed down as you reach."),
+ E("Side plank",2,"15–30 s per side","Elbow under shoulder, hips lifted.")]},
+{focus:"Light cardio and core",light:"Optional and lighter. Skip it or do fewer sets if you're tired or sore.",ex:[
+ E("Jumping jacks",3,"30 s","Land softly on the balls of your feet."),
+ E("Mountain climbers",2,"20 s","Steady pace, hips level."),
+ E("Dead bug",2,"8 per side","Lower back stays on the floor."),
+ E("Plank with shoulder taps",2,"10–16 taps","Feet wide, keep hips still. Drop to knees if needed.")]},
+{focus:"Full rest day",light:"Rest is part of training. Sleep well, drink water and eat proper meals.",rest:true,ex:[
+ E("Optional gentle stretch",1,"5–10 min","Only if it feels good.")]}];
+const NAMES=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],FULL=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const CHECKS=["Completed planned workouts","Hit daily water goal (drink regularly, more when hot)","Stretched after sessions","Got 8+ hours of sleep"];
+
+const KEY="homeWorkout.v2", $=id=>document.getElementById(id);
+const monday=(d=new Date())=>{const m=new Date(d);m.setHours(12,0,0,0);m.setDate(m.getDate()-(m.getDay()+6)%7);return m.toDateString()};
+let s={day:0,sets:{},feel:{},notes:{},checks:{},week:monday(),history:[]};
+let canSave=true;
+try{let saved=JSON.parse(localStorage.getItem(KEY));
+ if(!saved){const old=JSON.parse(localStorage.getItem("homeWorkout.v1"));
+  if(old)saved={history:old.history||[],checks:old.checks||{},week:old.week||monday()}}
+ Object.assign(s,saved||{})}catch(e){canSave=false}
+s.day=(new Date().getDay()+6)%7;
+function save(){try{if(canSave)localStorage.setItem(KEY,JSON.stringify(s))}catch(e){canSave=false}
+ if(!canSave)$("msg").textContent="Saving is blocked here. Open the file in Chrome, Edge, Firefox or Safari outside private mode."}
+
+function el(tag,text,parent,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n}
+function btn(text,parent,on,fn){const b=el("button",text,parent,on?"on":"");b.setAttribute("aria-pressed",on);b.onclick=fn;return b}
+
+const RANKS=[["Wood",1,"#a8672f"],["Bronze",200,"#cd8a5a"],["Silver",300,"#c9ced6"],["Gold",400,"#e8b923"],["Platinum",500,"#3fd0b8"],["Diamond",600,"#7b8cff"],["Champion",700,"#c46cf0"],["Titan",800,"#e0343c"],["Olympian",900,"#2fc4ff"]];
+// Points are worked out from history, so earlier sessions count too
+function score(){
+ const days=new Set(),weeks=new Set(),pts=new Map();let total=0;
+ [...s.history].reverse().forEach(h=>{
+  const d=new Date(h.date),day=d.toDateString();let p=0;
+  if(!days.has(day)){
+   let n=0,t=new Date(d);t.setDate(t.getDate()-7);
+   while(weeks.has(monday(t))){n++;t.setDate(t.getDate()-7)}
+   p=h.done*10+(h.done>=h.all?20:0)+Math.min(n*5,25);
+  }
+  days.add(day);weeks.add(monday(d));pts.set(h,p);total+=p;
+ });
+ return{total,pts};
+}
+
+function render(){
+ const sc=score(),t0=(s.tests||[])[0];
+ let i=0;if(t0)while(RANKS[i+1]&&t0.r>=RANKS[i+1][1])i++;
+ const nx=RANKS[i+1];
+ $("rank").textContent=t0?RANKS[i][0]:"Unranked";
+ $("rating").textContent=t0?t0.r+" / 1000":"";
+ document.documentElement.style.setProperty("--tier",t0?RANKS[i][2]:"#8a8a94");
+ $("bar").value=!t0?0:nx?(t0.r-RANKS[i][1])/(nx[1]-RANKS[i][1]):1;
+ $("next").textContent=!t0?"Take the strength test to get your rank.":nx?(nx[1]-t0.r)+" rating to "+nx[0]:"Top rank reached.";
+ $("points").textContent=sc.total+" training points";
+ $("ladder").textContent=RANKS.map((r,n)=>r[0]+" "+r[1]+(RANKS[n+1]?"–"+(RANKS[n+1][1]-1):"+")).join(", ");
+ const d=s.day, day=DAYS[d];
+ $("days").textContent="";
+ DAYS.forEach((x,i)=>{const b=btn(NAMES[i],$("days"),i===d,()=>{s.day=i;$("msg").textContent="";render()});if(x.light)b.classList.add("light")});
+ $("title").textContent=FULL[d]+": "+day.focus;
+ $("light").textContent=day.light||"";$("light").hidden=!day.light;
+ $("warm").hidden=!!day.light;
+ $("end").hidden=!!day.rest;
+ $("list").textContent="";
+ day.ex.forEach((x,i)=>{
+  const box=el("div","",$("list"),"ex");
+  el("h3",x.name,box);el("div",x.sets+" sets × "+x.reps,box);el("small",x.tip,box);
+  const row=el("div","",box,"sets");
+  let done=0;
+  for(let n=0;n<x.sets;n++){
+   const k=d+"-"+i+"-"+n, on=!!s.sets[k];if(on)done++;
+   btn((on?"✓ ":"Set ")+(n+1),row,on,()=>{s.sets[k]=!on;save();render()});
+  }
+  if(done===x.sets)box.classList.add("done");
+ });
+ $("feel").textContent="";
+ ["Easy","Solid","Tough"].forEach(f=>btn(f,$("feel"),s.feel[d]===f,()=>{s.feel[d]=f;save();render()}));
+ $("notes").value=s.notes[d]||"";
+
+ $("checks").textContent="";
+ CHECKS.forEach((c,i)=>{const l=el("label","",$("checks")),b=document.createElement("input");
+  b.type="checkbox";b.checked=!!s.checks[i];b.onchange=()=>{s.checks[i]=b.checked;save()};l.append(b,c)});
+ $("weekNote").textContent=s.week===monday()?"Week starting "+s.week:"A new week has started. Tap Reset week to clear last week's ticks.";
+
+ $("history").textContent="";
+ if(!s.history.length)el("li","No sessions yet. Tick your sets, pick a feeling and finish a session.",$("history"));
+ s.history.forEach(h=>{const li=el("li","",$("history"));
+  el("b",new Date(h.date).toLocaleDateString()+", "+h.focus,li);
+  el("div",h.feel+", "+h.done+"/"+h.all+" sets, +"+sc.pts.get(h)+" points",li);el("small",h.notes,li)});
+
+ const weeks=new Set(s.history.map(h=>monday(new Date(h.date))));
+ $("sWeek").textContent=s.history.filter(h=>monday(new Date(h.date))===monday()).length;
+ $("sTotal").textContent=s.history.length;
+ let streak=0,t=new Date();
+ if(!weeks.has(monday(t)))t.setDate(t.getDate()-7);
+ while(weeks.has(monday(t))){streak++;t.setDate(t.getDate()-7)}
+ $("sStreak").textContent=streak;
+}
+
+$("saveTest").onclick=()=>{
+ const f=[["tp",50],["tq",60],["tk",180]];
+ if(f.some(([id])=>$(id).value==="")){$("testMsg").textContent="Fill in all three results.";return}
+ const v=f.map(([id,max])=>Math.min(max,Math.max(0,+$(id).value)));
+ const r=Math.max(1,Math.round(v.reduce((a,x,n)=>a+x/f[n][1],0)/3*1000));
+ const today=new Date().toDateString();
+ s.tests=(s.tests||[]).filter(t=>new Date(t.date).toDateString()!==today);
+ s.tests.unshift({date:new Date().toISOString(),v,r});
+ $("testMsg").textContent="Saved. Your rating is "+r+".";
+ save();render();
+};
+$("notes").oninput=e=>{s.notes[s.day]=e.target.value;save()};
+$("finish").onclick=()=>{
+ const d=s.day, all=DAYS[d].ex.reduce((a,x)=>a+x.sets,0);
+ const done=Object.keys(s.sets).filter(k=>k.startsWith(d+"-")&&s.sets[k]).length;
+ if(!done||!s.feel[d]){$("msg").textContent="Tick at least one set and choose Easy, Solid or Tough first.";return}
+ const before=score();
+ s.history.unshift({date:new Date().toISOString(),focus:DAYS[d].focus,feel:s.feel[d],notes:s.notes[d]||"",done,all});
+ Object.keys(s.sets).forEach(k=>{if(k.startsWith(d+"-"))delete s.sets[k]});
+ delete s.feel[d];delete s.notes[d];
+ $("msg").textContent="Session saved, +"+(score().total-before.total)+" points. Now stretch for a few minutes.";
+ save();render();
+};
+let armed;
+$("resetWeek").onclick=e=>{
+ const b=e.target;
+ if(!armed){b.textContent="Tap again to reset ticks (history stays)";armed=setTimeout(()=>{armed=0;b.textContent="Reset week"},3000);return}
+ clearTimeout(armed);armed=0;b.textContent="Reset week";
+ s.checks={};s.sets={};s.week=monday();save();render();
+};
+
+// Timers use the clock time, so they stay accurate if the screen sleeps
+let len=60,left=60000,end=0,audio;
+let base=0,start=0;
+function beep(){if(navigator.vibrate)navigator.vibrate([200,100,200]);if(!audio)return;
+ const o=audio.createOscillator();o.connect(audio.destination);o.frequency.value=880;o.start();o.stop(audio.currentTime+.4)}
+function tick(){
+ if(end){left=Math.max(0,end-Date.now());if(!left){end=0;beep()}}
+ const r=Math.ceil(left/1000);
+ $("rest").textContent=Math.floor(r/60)+":"+String(r%60).padStart(2,"0");
+ $("restGo").textContent=end?"Pause":"Start";
+ const w=Math.floor((base+(start?Date.now()-start:0))/100);
+ $("watch").textContent=Math.floor(w/600)+":"+String(Math.floor(w/10)%60).padStart(2,"0")+"."+w%10;
+ $("watchGo").textContent=start?"Pause":"Start";
+}
+function sound(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}}
+document.querySelectorAll("[data-rest]").forEach(b=>b.onclick=()=>{sound();len=+b.dataset.rest;left=len*1000;end=Date.now()+left;tick()});
+$("restGo").onclick=()=>{sound();if(end){left=end-Date.now();end=0}else{if(left<=0)left=len*1000;end=Date.now()+left}tick()};
+$("restReset").onclick=()=>{end=0;left=len*1000;tick()};
+$("watchGo").onclick=()=>{if(start){base+=Date.now()-start;start=0}else start=Date.now();tick()};
+$("watchReset").onclick=()=>{base=start=0;tick()};
+setInterval(tick,100);
+render();tick();
+</script>
+</body>
+</html>
